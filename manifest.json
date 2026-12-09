@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "FB Bulk Unfriend Helper",
+  "version": "1.0",
+  "description": "Adds checkboxes to Facebook friend cards for bulk unfriending.",
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.facebook.com/*",
+        "*://facebook.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
