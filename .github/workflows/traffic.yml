@@ -29,6 +29,9 @@ jobs:
             TARGET_DATE=$(date -u +"%Y-%m-%d")
           fi
           
+          # Export TARGET_DATE for later steps (like the email subject)
+          echo "TARGET_DATE=$TARGET_DATE" >> $GITHUB_ENV
+          
           # Fetch traffic and releases from GitHub API
           CLONES=$(gh api repos/$REPO/traffic/clones)
           VIEWS=$(gh api repos/$REPO/traffic/views)
@@ -43,19 +46,40 @@ jobs:
           
           TOTAL_DOWNLOADS=$(echo "$RELEASES" | jq '[.[][] | .assets[]?.download_count] | add // 0')
           
-          # Save daily summary to log file
-          echo "## $TARGET_DATE" >> traffic-logs/history.md
-          echo "- **Clones:** $DAY_CLONES total ($DAY_UNIQUE_CLONES unique)" >> traffic-logs/history.md
-          echo "- **Views:** $DAY_VIEWS total ($DAY_UNIQUE_VIEWS unique)" >> traffic-logs/history.md
-          echo "- **Release Downloads:** $TOTAL_DOWNLOADS total" >> traffic-logs/history.md
-          echo "$RELEASES" | jq -r '.[][] | select(.assets | length > 0) | .tag_name as $tag | .assets[] | "  - `\($tag)` / \(.name): \(.download_count) downloads"' >> traffic-logs/history.md
-          echo "" >> traffic-logs/history.md
+          # Write today's entry to a temporary file for the email body
+          cat << EOF > /tmp/daily_report.md
+          ## $TARGET_DATE
+          - **Clones:** $DAY_CLONES total ($DAY_UNIQUE_CLONES unique)
+          - **Views:** $DAY_VIEWS total ($DAY_UNIQUE_VIEWS unique)
+          - **Release Downloads (All-Time):** $TOTAL_DOWNLOADS total
+          EOF
+          echo "$RELEASES" | jq -r '.[][] | select(.assets | length > 0) | .tag_name as $tag | .assets[] | "  - `\($tag)` / \(.name): \(.download_count) downloads"' >> /tmp/daily_report.md
+          echo "" >> /tmp/daily_report.md
+          
+          # Append today's entry to the permanent history file
+          cat /tmp/daily_report.md >> traffic-logs/history.md
 
       - name: Commit updated traffic logs
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
           git add traffic-logs/history.md
-          git diff --quiet && git diff --staged --quiet || git commit -m "Update daily traffic and release stats"
-          git push
+          if ! git diff --staged --quiet; then
+            git commit -m "Update daily traffic and release stats for $TARGET_DATE"
+            git pull --rebase
+            git push
+          fi
 
+      - name: Send daily traffic email
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: "GitHub Traffic Report (${{ github.repository }}) - ${{ env.TARGET_DATE }}"
+          to: ${{ secrets.MAIL_TO }}
+          from: "GitHub Traffic Bot <${{ secrets.MAIL_USERNAME }}>"
+          html_body: file:///tmp/daily_report.md
+          convert_markdown: true
