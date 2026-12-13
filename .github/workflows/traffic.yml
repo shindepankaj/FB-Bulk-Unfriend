@@ -15,25 +15,38 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Fetch and log GitHub traffic and releases
+      - name: Fetch and log daily GitHub traffic and releases
         env:
           GH_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
           mkdir -p traffic-logs
-          DATE=$(date -u +"%Y-%m-%d")
           
-          # Fetch clones, views, and releases from GitHub API
+          # Use yesterday's UTC date on scheduled midnight runs, or today's date on manual runs
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            TARGET_DATE=$(date -u -d "yesterday" +"%Y-%m-%d")
+          else
+            TARGET_DATE=$(date -u +"%Y-%m-%d")
+          fi
+          
+          # Fetch traffic and releases from GitHub API
           CLONES=$(gh api repos/$REPO/traffic/clones)
           VIEWS=$(gh api repos/$REPO/traffic/views)
           RELEASES=$(gh api --paginate --slurp repos/$REPO/releases)
           
+          # Extract single-day counts matching TARGET_DATE (defaults to 0 if no traffic)
+          DAY_CLONES=$(echo "$CLONES" | jq -r --arg d "$TARGET_DATE" '[.clones[] | select(.timestamp | startswith($d)) | .count][0] // 0')
+          DAY_UNIQUE_CLONES=$(echo "$CLONES" | jq -r --arg d "$TARGET_DATE" '[.clones[] | select(.timestamp | startswith($d)) | .uniques][0] // 0')
+          
+          DAY_VIEWS=$(echo "$VIEWS" | jq -r --arg d "$TARGET_DATE" '[.views[] | select(.timestamp | startswith($d)) | .count][0] // 0')
+          DAY_UNIQUE_VIEWS=$(echo "$VIEWS" | jq -r --arg d "$TARGET_DATE" '[.views[] | select(.timestamp | startswith($d)) | .uniques][0] // 0')
+          
           TOTAL_DOWNLOADS=$(echo "$RELEASES" | jq '[.[][] | .assets[]?.download_count] | add // 0')
           
           # Save daily summary to log file
-          echo "## $DATE" >> traffic-logs/history.md
-          echo "- **Clones:** $(echo $CLONES | jq -r '.count') total ($(echo $CLONES | jq -r '.uniques') unique)" >> traffic-logs/history.md
-          echo "- **Views:** $(echo $VIEWS | jq -r '.count') total ($(echo $VIEWS | jq -r '.uniques') unique)" >> traffic-logs/history.md
+          echo "## $TARGET_DATE" >> traffic-logs/history.md
+          echo "- **Clones:** $DAY_CLONES total ($DAY_UNIQUE_CLONES unique)" >> traffic-logs/history.md
+          echo "- **Views:** $DAY_VIEWS total ($DAY_UNIQUE_VIEWS unique)" >> traffic-logs/history.md
           echo "- **Release Downloads:** $TOTAL_DOWNLOADS total" >> traffic-logs/history.md
           echo "$RELEASES" | jq -r '.[][] | select(.assets | length > 0) | .tag_name as $tag | .assets[] | "  - `\($tag)` / \(.name): \(.download_count) downloads"' >> traffic-logs/history.md
           echo "" >> traffic-logs/history.md
@@ -43,5 +56,6 @@ jobs:
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
           git add traffic-logs/history.md
-          git diff --quiet && git diff --staged --quiet || git commit -m "Update traffic and release stats"
+          git diff --quiet && git diff --staged --quiet || git commit -m "Update daily traffic and release stats"
           git push
+
