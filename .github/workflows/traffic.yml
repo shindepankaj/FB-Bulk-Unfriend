@@ -15,7 +15,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Fetch and log GitHub traffic
+      - name: Fetch and log GitHub traffic and releases
         env:
           GH_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
           REPO: ${{ github.repository }}
@@ -23,14 +23,19 @@ jobs:
           mkdir -p traffic-logs
           DATE=$(date -u +"%Y-%m-%d")
           
-          # Fetch clones and views from GitHub API
+          # Fetch clones, views, and releases from GitHub API
           CLONES=$(gh api repos/$REPO/traffic/clones)
           VIEWS=$(gh api repos/$REPO/traffic/views)
+          RELEASES=$(gh api --paginate --slurp repos/$REPO/releases)
+          
+          TOTAL_DOWNLOADS=$(echo "$RELEASES" | jq '[.[][] | .assets[]?.download_count] | add // 0')
           
           # Save daily summary to log file
           echo "## $DATE" >> traffic-logs/history.md
           echo "- **Clones:** $(echo $CLONES | jq -r '.count') total ($(echo $CLONES | jq -r '.uniques') unique)" >> traffic-logs/history.md
           echo "- **Views:** $(echo $VIEWS | jq -r '.count') total ($(echo $VIEWS | jq -r '.uniques') unique)" >> traffic-logs/history.md
+          echo "- **Release Downloads:** $TOTAL_DOWNLOADS total" >> traffic-logs/history.md
+          echo "$RELEASES" | jq -r '.[][] | select(.assets | length > 0) | .tag_name as $tag | .assets[] | "  - `\($tag)` / \(.name): \(.download_count) downloads"' >> traffic-logs/history.md
           echo "" >> traffic-logs/history.md
 
       - name: Commit updated traffic logs
@@ -38,5 +43,5 @@ jobs:
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
           git add traffic-logs/history.md
-          git diff --quiet && git diff --staged --quiet || git commit -m "Update traffic stats"
+          git diff --quiet && git diff --staged --quiet || git commit -m "Update traffic and release stats"
           git push
