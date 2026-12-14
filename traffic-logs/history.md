@@ -22,3 +22,12 @@
   - `Tag-1.1.0` / fb-bulk-unfriend.rar: 1 downloads
   - `Tag-1.0.0` / fb-bulk-unfriend.rar: 1 downloads
 
+## 2026-12-14
+- **Clones:** 0 total (0 unique)
+- **Views:** 0 total (0 unique)
+- **Release Downloads (All-Time):** 3 total
+  - `v1.3.0` / FB-Bulk-Unfriend-Extension-v1.3.0.zip: 0 downloads
+  - `Tag-1.2.0` / fb-bulk-unfriend.rar: 1 downloads
+  - `Tag-1.1.0` / fb-bulk-unfriend.rar: 1 downloads
+  - `Tag-1.0.0` / fb-bulk-unfriend.rar: 1 downloads
+
