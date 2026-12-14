@@ -2,7 +2,7 @@
 
 ![GitHub Release](https://img.shields.io/github/v/release/shindepankaj/FB-Bulk-Unfriend)
 ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/shindepankaj/FB-Bulk-Unfriend/total)
-![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4#:~:text=Chrome,Manifest%20V3)
+![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 ![GitHub Repo stars](https://img.shields.io/github/stars/shindepankaj/FB-Bulk-Unfriend)
 
@@ -25,9 +25,9 @@ A lightweight Manifest V3 Chrome extension that adds multi-select checkboxes and
 
 > **Important:** Download the pre-built release archive from the **Releases** tab rather than cloning or downloading the raw source code zip.
 
-1. Go to the [**Releases**](https://github.com/shindepankaj/FB-Bulk-Unfriend/releases) tab on the right side of this repository.
-2. Under the latest release (**v1.3.0**), open **Assets** and download **`FB-Bulk-Unfriend-Extension-v1.3.0.zip`**.
-3. Extract `FB-Bulk-Unfriend-Extension-v1.3.0.zip` to a folder on your computer.
+1. Go to the [**Releases**](https://github.com) page of this repository.
+2. Under the latest release, open **Assets** and download **`FB-Bulk-Unfriend-Extension-v<version>.zip`** (e.g., `FB-Bulk-Unfriend-Extension-v1.3.0.zip`).
+3. Extract the downloaded `.zip` archive to a folder on your computer.
 4. Open Chrome and navigate to `chrome://extensions/`.
 5. Enable **Developer mode** using the toggle in the top-right corner.
 6. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
@@ -67,7 +67,7 @@ This repository uses GitHub Actions (`.github/workflows/release.yml`) to inject 
    - `MAX_DELAY_MS` (default: `4500`)
    - `ROLLING_WINDOW_MS` (default: `86400000`)
    - `DRY_RUN` (default: `false`)
-2. Push a version tag (`git tag v1.3.0 && git push origin v1.3.0`) to automatically build and attach `FB-Bulk-Unfriend-Extension-v1.3.0.zip` to the GitHub Release.
+2. Push a version tag (`git tag vX.Y.Z && git push origin vX.Y.Z`) to automatically build and attach `FB-Bulk-Unfriend-Extension-vX.Y.Z.zip` to the GitHub Release.
 
 ---
 
