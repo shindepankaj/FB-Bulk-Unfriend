@@ -11,16 +11,19 @@ A lightweight Manifest V3 Chrome extension that adds multi-select checkboxes and
 - **Cross-Tab Sync via `chrome.storage.local`:** Persists per-account unfriend timestamps locally in Chrome extension storage so quota tracking stays accurate across page reloads and multiple tabs.
 - **Human-Like Randomized Delays:** Waits between **2.5 and 4.5 seconds** between unfriend actions to reduce the risk of automated rate-limit cooldowns.
 - **Mid-Run Stop Button:** Includes an immediate **Stop** button to abort an active unfriend queue cleanly.
-- **Developer Testing Mode (`debugMode`):** Supports a `debugMode` flag in `content.js` to reveal a **Reset Quota** button for clearing the 24-hour counter during local testing.
 
 ---
 
-## Installation (Load Unpacked)
+## Installation (Recommended)
 
-1. Download or clone this repository (or extract `FB-Bulk-Unfriend-Extension-v1.2.1.zip`).
-2. Open Chrome and navigate to `chrome://extensions/`.
-3. Enable **Developer mode** using the toggle in the top-right corner.
-4. Click **Load unpacked** and select the folder containing `manifest.json`.
+> **Important:** Download the pre-built release archive from the **Releases** tab rather than cloning or downloading the raw source code zip.
+
+1. Go to the [**Releases**](https://github.com/shindepankaj/FB-Bulk-Unfriend/releases) tab on the right side of this repository.
+2. Under the latest release (**v1.2.1**), open **Assets** and download **`FB-Bulk-Unfriend-Extension-v1.2.1.zip`**.
+3. Extract `FB-Bulk-Unfriend-Extension-v1.2.1.zip` to a folder on your computer.
+4. Open Chrome and navigate to `chrome://extensions/`.
+5. Enable **Developer mode** using the toggle in the top-right corner.
+6. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
 
 ---
 
@@ -33,26 +36,25 @@ A lightweight Manifest V3 Chrome extension that adds multi-select checkboxes and
 
 ---
 
-## Configuration
-
-You can customize behavior in `content.js` under the `CONFIG` object:
-
-| Option | Default | Description |
-| :--- | :--- | :--- |
-| `minDelayMs` | `2500` | Minimum wait time (in ms) between unfriend actions. |
-| `maxDelayMs` | `4500` | Maximum wait time (in ms) between unfriend actions. |
-| `maxDailyUnfriends` | `5` | Maximum number of unfriends allowed per rolling 24-hour window per account. |
-| `rollingWindowMs` | `86400000` | Rolling quota window duration in milliseconds (24 hours). |
-| `dryRun` | `false` | When `true`, clicks **Cancel** instead of **Confirm** on unfriend dialogs for safe UI testing. |
-| `debugMode` | `false` | When `true`, displays the **Reset Quota** button in the floating panel for testing. |
-
----
-
 ## Permissions & Privacy
 
 - **`storage` (`chrome.storage.local`):** Used exclusively to store timestamps of recent unfriend actions keyed by your Facebook user ID (`fb_bulk_unfriend_rolling_<userId>`) so the rolling 24-hour limit is enforced locally.
 - **Host Permissions (`https://www.facebook.com/*`, `https://web.facebook.com/*`):** Required to inject the selection checkboxes and control panel on Facebook Friends pages.
-- **No External Servers:** All automation and storage run 100% locally in your browser. No user data, cookies, or friend lists are ever transmitted externally.
+- **100% Local Execution:** All automation and storage run locally in your browser. No user data, cookies, or friend lists are ever sent to external servers.
+
+---
+
+## Building from Source (Maintainers)
+
+This repository uses GitHub Actions (`.github/workflows/release.yml`) to inject configuration values from **GitHub Repository Secrets**, strip debug UI markers, and minify `content.js` via Terser whenever a version tag (`v*`) is pushed:
+
+1. Configure optional secrets under **Settings -> Secrets and variables -> Actions**:
+   - `MAX_DAILY_UNFRIENDS` (default: `5`)
+   - `MIN_DELAY_MS` (default: `2500`)
+   - `MAX_DELAY_MS` (default: `4500`)
+   - `ROLLING_WINDOW_MS` (default: `86400000`)
+   - `DRY_RUN` (default: `false`)
+2. Push a version tag (`git tag v1.2.1 && git push origin v1.2.1`) to automatically build and attach `FB-Bulk-Unfriend-Extension-v1.2.1.zip` to the GitHub Release.
 
 ---
 
@@ -62,4 +64,4 @@ This tool automates standard browser UI interactions on Facebook. Automated acti
 
 ## License
 
-MIT License
+MIT License © 2026 Pankaj Shinde
