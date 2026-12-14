@@ -36,6 +36,12 @@ A lightweight Manifest V3 Chrome extension that adds multi-select checkboxes and
 
 ---
 
+## Preview
+
+![FB Bulk Unfriend Helper Control Panel](assets/preview-1.png)
+
+---
+
 ## Permissions & Privacy
 
 - **`storage` (`chrome.storage.local`):** Used exclusively to store timestamps of recent unfriend actions keyed by your Facebook user ID (`fb_bulk_unfriend_rolling_<userId>`) so the rolling 24-hour limit is enforced locally.
