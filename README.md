@@ -1,5 +1,10 @@
 # FB Bulk Unfriend Helper
 
+![Manifest V3](https://shields.io)
+![License: MIT](https://shields.io)
+![GitHub release](https://shields.io)
+
+
 A lightweight Manifest V3 Chrome extension that adds multi-select checkboxes and a floating control panel to Facebook Friends pages, letting you batch-unfriend contacts safely with randomized delays and a built-in rolling 24-hour quota per account.
 
 ---
