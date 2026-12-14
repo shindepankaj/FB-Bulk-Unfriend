@@ -1,67 +1,67 @@
 # FB Bulk Unfriend Helper
 
-A lightweight, Manifest V3 Chrome extension that injects selection checkboxes and a floating control panel onto your Facebook Friends page so you can select and remove multiple friends in one batch.
-
-## Features
-
-* **Click-to-Select Cards:** Adds a checkbox next to each friend card on your `/friends` page. Clicking anywhere on a friend's card toggles selection and highlights the card in blue.
-* **Floating Control Panel:** Displays a dark-mode toolbar in the bottom-right corner with quick actions:
-  * **Select Loaded:** Checks all friend cards currently rendered in the DOM.
-  * **Deselect:** Clears all current selections.
-  * **Unfriend Selected (N):** Runs the automated unfriend sequence for the selected count.
-  * **Stop:** Safely aborts an active unfriend queue mid-run.
-* **SPA-Aware & Dynamic Loading:** Automatically detects new friend cards as you scroll down and hides the UI when navigating away from `/friends`.
-* **Built-in Jitter & Dry Run Mode:** Uses randomized delays (2.5–4.5 seconds by default) between actions and includes a `dryRun` flag in `content.js` to test the UI flow without removing anyone.
+A lightweight Manifest V3 Chrome extension that adds multi-select checkboxes and a floating control panel to Facebook Friends pages, letting you batch-unfriend contacts safely with randomized delays and a built-in rolling 24-hour quota per account.
 
 ---
 
-## Installation
+## Features
 
-1. **Download the Repository:**
-   * Click **Code > Download ZIP** on this GitHub repository and extract the folder (or clone it with `git clone`).
-2. **Open Chrome Extensions:**
-   * Navigate to `chrome://extensions/` in your Chrome address bar.
-3. **Enable Developer Mode:**
-   * Toggle on **Developer mode** in the top-right corner of the page.
-4. **Load the Extension:**
-   * Click **Load unpacked** in the top-left corner and select the extracted folder containing `manifest.json` and `content.js`.
+- **Card & Checkbox Multi-Select:** Injects checkboxes beside each friend card on `/friends` pages and lets you click anywhere on a friend card to toggle selection.
+- **Rolling 24-Hour Limit (5 Unfriends / 24h):** Caps removals at **5 friends per rolling 24-hour window** per logged-in Facebook account (`c_user`), displaying a live status badge and countdown (`Next slot in Xh Ym`) until the oldest slot frees up.
+- **Cross-Tab Sync via `chrome.storage.local`:** Persists per-account unfriend timestamps locally in Chrome extension storage so quota tracking stays accurate across page reloads and multiple tabs.
+- **Human-Like Randomized Delays:** Waits between **2.5 and 4.5 seconds** between unfriend actions to reduce the risk of automated rate-limit cooldowns.
+- **Mid-Run Stop Button:** Includes an immediate **Stop** button to abort an active unfriend queue cleanly.
+
+---
+
+## Installation (Recommended)
+
+> **Important:** Download the pre-built release archive from the **Releases** tab rather than cloning or downloading the raw source code zip.
+
+1. Go to the [**Releases**](https://github.com/shindepankaj/FB-Bulk-Unfriend/releases) tab on the right side of this repository.
+2. Under the latest release (**v1.2.1**), open **Assets** and download **`FB-Bulk-Unfriend-Extension-v1.2.1.zip`**.
+3. Extract `FB-Bulk-Unfriend-Extension-v1.2.1.zip` to a folder on your computer.
+4. Open Chrome and navigate to `chrome://extensions/`.
+5. Enable **Developer mode** using the toggle in the top-right corner.
+6. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
 
 ---
 
 ## Usage
 
-1. Log into Facebook and go to your **Friends** list (`https://www.facebook.com/friends/list`).
-2. Scroll down to load the friends you want to review.
-3. Click on individual friend cards to select them, or click **Select Loaded** in the bottom-right control panel.
-4. Click **Unfriend Selected** and confirm the prompt to start the queue.
-5. Click **Stop** at any time to halt the remaining removals.
+1. Log into Facebook and open your **Friends** list (`https://www.facebook.com/me/friends`).
+2. Click friend cards or checkboxes to select up to **5 friends** (or click **Select Allowed** to auto-select up to your remaining 24-hour quota).
+3. Click **Unfriend Selected** in the bottom-right floating panel and confirm the prompt.
+4. Wait for the queue to finish, or click **Stop** at any time to cancel remaining removals.
 
 ---
 
-## Configuration
+## Permissions & Privacy
 
-You can customize delays or enable test mode by editing the `CONFIG` object at the top of `content.js`:
-
-```javascript
-const CONFIG = {
-    minDelayMs: 2500, // Minimum pause between removals (in milliseconds)
-    maxDelayMs: 4500, // Maximum pause between removals (in milliseconds)
-    dryRun: false     // Set to true to click "Cancel" instead of "Confirm"
-};
-```
-
-*After saving changes to `content.js`, click the **Reload** icon on the extension card in `chrome://extensions/`.*
+- **`storage` (`chrome.storage.local`):** Used exclusively to store timestamps of recent unfriend actions keyed by your Facebook user ID (`fb_bulk_unfriend_rolling_<userId>`) so the rolling 24-hour limit is enforced locally.
+- **Host Permissions (`https://www.facebook.com/*`, `https://web.facebook.com/*`):** Required to inject the selection checkboxes and control panel on Facebook Friends pages.
+- **100% Local Execution:** All automation and storage run locally in your browser. No user data, cookies, or friend lists are ever sent to external servers.
 
 ---
 
-## Limitations & Notes
+## Building from Source (Maintainers)
 
-* **English UI Selectors:** The script looks for English ARIA labels and menu text (`More`, `Unfriend`, `Confirm`). Set your Facebook interface language to English before running.
-* **Virtualized Scrolling:** Facebook unloads off-screen DOM nodes on very long friend lists. Work in batches of loaded cards rather than scrolling past hundreds of selected profiles before starting.
-* **Rate Limits:** Removing a large number of friends rapidly can trigger temporary Facebook action blocks. Keep reasonable delay values and run in moderate batches.
+This repository uses GitHub Actions (`.github/workflows/release.yml`) to inject configuration values from **GitHub Repository Secrets**, strip debug UI markers, and minify `content.js` via Terser whenever a version tag (`v*`) is pushed:
+
+1. Configure optional secrets under **Settings -> Secrets and variables -> Actions**:
+   - `MAX_DAILY_UNFRIENDS` (default: `5`)
+   - `MIN_DELAY_MS` (default: `2500`)
+   - `MAX_DELAY_MS` (default: `4500`)
+   - `ROLLING_WINDOW_MS` (default: `86400000`)
+   - `DRY_RUN` (default: `false`)
+2. Push a version tag (`git tag v1.2.1 && git push origin v1.2.1`) to automatically build and attach `FB-Bulk-Unfriend-Extension-v1.2.1.zip` to the GitHub Release.
 
 ---
 
 ## Disclaimer
 
-This tool is provided for educational and personal productivity purposes. Use responsibly and in accordance with Facebook's Terms of Service.
+This tool automates standard browser UI interactions on Facebook. Automated actions on Facebook may still be subject to platform rate limits or account restrictions. Use responsibly and at your own discretion.
+
+## License
+
+MIT License © 2026 Pankaj Shinde
