@@ -1,8 +1,9 @@
 # FB Bulk Unfriend Helper
 
+[![GitHub release (latest by date)](https://shields.io)](https://github.com)
+[![GitHub all releases](https://shields.io)](https://github.com)
 [![Manifest V3](https://shields.io)](https://chrome.com)
-[![GitHub release](https://shields.io)](https://github.com)
-[![License: MIT](https://shields.io)](LICENSE)
+[![License: MIT](https://shields.io)](https://github.com)
 [![GitHub stars](https://shields.io)](https://github.com)
 
 
