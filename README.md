@@ -1,10 +1,10 @@
 # FB Bulk Unfriend Helper
 
-[![GitHub release (latest by date)](https://shields.io)](https://github.com)
-[![GitHub all releases](https://shields.io)](https://github.com)
-[![Manifest V3](https://shields.io)](https://chrome.com)
-[![License: MIT](https://shields.io)](https://github.com)
-[![GitHub stars](https://shields.io)](https://github.com)
+![GitHub Release](https://img.shields.io/github/v/release/shindepankaj/FB-Bulk-Unfriend)
+![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/shindepankaj/FB-Bulk-Unfriend/total)
+![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4#:~:text=Chrome,Manifest%20V3)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+![GitHub Repo stars](https://img.shields.io/github/stars/shindepankaj/FB-Bulk-Unfriend)
 
 
 A lightweight Manifest V3 Chrome extension that adds multi-select checkboxes and a floating control panel to Facebook Friends pages, letting you batch-unfriend contacts safely with randomized delays and a built-in rolling 24-hour quota per account.
