@@ -1,0 +1,19 @@
+name: Revert Release to Draft
+on:
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag to revert to draft (e.g., v1.0.0)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  unpublish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set release to draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release edit "${{ github.event.inputs.tag_name }}" --draft --repo "${{ github.repository }}"
