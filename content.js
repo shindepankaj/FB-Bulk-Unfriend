@@ -6,7 +6,7 @@
     // =========================================================================
     const MIN_DELAY_MS = Number('__MIN_DELAY_MS__') || 2500;
     const MAX_DELAY_MS = Number('__MAX_DELAY_MS__') || 4500;
-    const MAX_DAILY_UNFRIENDS = Number('__MAX_DAILY_UNFRIENDS__') || 5;
+    const MAX_DAILY_UNFRIENDS = Number('__MAX_DAILY_UNFRIENDS__') || 20;
     const ROLLING_WINDOW_MS = Number('__ROLLING_WINDOW_MS__') || (24 * 60 * 60 * 1000);
     const DRY_RUN = '__DRY_RUN__' === 'true';
 
