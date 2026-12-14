@@ -14,7 +14,7 @@ A lightweight Manifest V3 Chrome extension that adds multi-select checkboxes and
 ## Features
 
 - **Card & Checkbox Multi-Select:** Injects checkboxes beside each friend card on `/friends` pages and lets you click anywhere on a friend card to toggle selection.
-- **Rolling 24-Hour Limit (10 Unfriends / 24h):** Caps removals at **10 friends per rolling 24-hour window** per logged-in Facebook account (`c_user`), displaying a live status badge and countdown (`Next slot in Xh Ym`) until the oldest slot frees up.
+- **Rolling 24-Hour Limit (20 Unfriends / 24h):** Caps removals at **20 friends per rolling 24-hour window** per logged-in Facebook account (`c_user`), displaying a live status badge and countdown (`Next slot in Xh Ym`) until the oldest slot frees up.
 - **Cross-Tab Sync via `chrome.storage.local`:** Persists per-account unfriend timestamps locally in Chrome extension storage so quota tracking stays accurate across page reloads and multiple tabs.
 - **Human-Like Randomized Delays:** Waits between **2.5 and 4.5 seconds** between unfriend actions to reduce the risk of automated rate-limit cooldowns.
 - **Mid-Run Stop Button:** Includes an immediate **Stop** button to abort an active unfriend queue cleanly.
@@ -37,7 +37,7 @@ A lightweight Manifest V3 Chrome extension that adds multi-select checkboxes and
 ## Usage
 
 1. Log into Facebook and open your **Friends** list (`https://www.facebook.com/me/friends`).
-2. Click friend cards or checkboxes to select up to **10 friends** (or click **Select Allowed** to auto-select up to your remaining 24-hour quota).
+2. Click friend cards or checkboxes to select up to **20 friends** (or click **Select Allowed** to auto-select up to your remaining 24-hour quota).
 3. Click **Unfriend Selected** in the bottom-right floating panel and confirm the prompt.
 4. Wait for the queue to finish, or click **Stop** at any time to cancel remaining removals.
 
@@ -53,7 +53,7 @@ A lightweight Manifest V3 Chrome extension that adds multi-select checkboxes and
 
 - **`storage` (`chrome.storage.local`):** Used exclusively to store timestamps of recent unfriend actions keyed by your Facebook user ID (`fb_bulk_unfriend_rolling_<userId>`) so the rolling 24-hour limit is enforced locally.
 - **Host Permissions (`https://www.facebook.com/*`, `https://web.facebook.com/*`):** Required to inject the selection checkboxes and control panel on Facebook Friends pages.
-- **100% Local Execution:** All automation and storage run locally in your browser. No user data, cookies, or friend lists are ever sent to external servers.
+- **200% Local Execution:** All automation and storage run locally in your browser. No user data, cookies, or friend lists are ever sent to external servers.
 
 ---
 
@@ -62,7 +62,7 @@ A lightweight Manifest V3 Chrome extension that adds multi-select checkboxes and
 This repository uses GitHub Actions (`.github/workflows/release.yml`) to inject configuration values from **GitHub Repository Secrets**, strip debug UI markers, and minify `content.js` via Terser whenever a version tag (`v*`) is pushed:
 
 1. Configure optional secrets under **Settings -> Secrets and variables -> Actions**:
-   - `MAX_DAILY_UNFRIENDS` (default: `10`)
+   - `MAX_DAILY_UNFRIENDS` (default: `20`)
    - `MIN_DELAY_MS` (default: `2500`)
    - `MAX_DELAY_MS` (default: `4500`)
    - `ROLLING_WINDOW_MS` (default: `86400000`)
