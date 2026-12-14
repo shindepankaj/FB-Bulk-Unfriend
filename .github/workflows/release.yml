@@ -1,0 +1,61 @@
+name: Build Production Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Terser
+        run: npm install -g terser
+
+      - name: Strip Debug Code, Inject Secrets & Minify
+        env:
+          MIN_DELAY_MS: ${{ secrets.MIN_DELAY_MS || '2500' }}
+          MAX_DELAY_MS: ${{ secrets.MAX_DELAY_MS || '4500' }}
+          MAX_DAILY_UNFRIENDS: ${{ secrets.MAX_DAILY_UNFRIENDS || '5' }}
+          ROLLING_WINDOW_MS: ${{ secrets.ROLLING_WINDOW_MS || '86400000' }}
+          DRY_RUN: ${{ secrets.DRY_RUN || 'false' }}
+        run: |
+          mkdir -p dist
+          cp manifest.json dist/
+          cp -r icons dist/
+
+          # 1. Remove debug blocks (Reset Quota button)
+          sed '/__DEBUG_START__/,/__DEBUG_END__/d' content.js > temp_stripped.js
+
+          # 2. Inject config values from GitHub Secrets (or defaults)
+          sed -e "s|__MIN_DELAY_MS__|${MIN_DELAY_MS}|g" \
+              -e "s|__MAX_DELAY_MS__|${MAX_DELAY_MS}|g" \
+              -e "s|__MAX_DAILY_UNFRIENDS__|${MAX_DAILY_UNFRIENDS}|g" \
+              -e "s|__ROLLING_WINDOW_MS__|${ROLLING_WINDOW_MS}|g" \
+              -e "s|__DRY_RUN__|${DRY_RUN}|g" \
+              temp_stripped.js > temp_configured.js
+
+          # 3. Minify, inline constants, and mangle variable names
+          terser temp_configured.js \
+            --compress drop_console=true,evaluate=true,inline=true \
+            --mangle toplevel=true \
+            -o dist/content.js
+
+          # 4. Package production zip
+          cd dist && zip -r ../FB-Bulk-Unfriend-Extension-${{ github.ref_name }}.zip .
+
+      - name: Attach Release Zip
+        uses: softprops/action-gh-release@v2
+        with:
+          files: FB-Bulk-Unfriend-Extension-*.zip
