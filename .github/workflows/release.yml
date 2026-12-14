@@ -27,7 +27,7 @@ jobs:
         env:
           MIN_DELAY_MS: ${{ secrets.MIN_DELAY_MS || '2500' }}
           MAX_DELAY_MS: ${{ secrets.MAX_DELAY_MS || '4500' }}
-          MAX_DAILY_UNFRIENDS: ${{ secrets.MAX_DAILY_UNFRIENDS || '10' }}
+          MAX_DAILY_UNFRIENDS: ${{ secrets.MAX_DAILY_UNFRIENDS || '20' }}
           ROLLING_WINDOW_MS: ${{ secrets.ROLLING_WINDOW_MS || '86400000' }}
           DRY_RUN: ${{ secrets.DRY_RUN || 'false' }}
         run: |
