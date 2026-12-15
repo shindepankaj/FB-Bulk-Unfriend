@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "FB Bulk Unfriend Helper",
-  "version": "1.3.0",
+  "version": "1.5.0",
   "description": "Select and unfriend multiple Facebook friends safely with a rolling 24-hour limit per account.",
   "permissions": [
     "storage"
