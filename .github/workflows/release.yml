@@ -13,12 +13,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Sync manifest.json version with tag
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          jq --arg v "$TAG_VERSION" '.version = $v' manifest.json > manifest.tmp.json && mv manifest.tmp.json manifest.json
+
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add manifest.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Bump manifest.json version to $TAG_VERSION [skip ci]"
+            git push origin main
+          fi
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Install Terser
         run: npm install -g terser
@@ -27,7 +42,7 @@ jobs:
         env:
           MIN_DELAY_MS: ${{ secrets.MIN_DELAY_MS || '2500' }}
           MAX_DELAY_MS: ${{ secrets.MAX_DELAY_MS || '4500' }}
-          MAX_DAILY_UNFRIENDS: ${{ secrets.MAX_DAILY_UNFRIENDS || '20' }}
+          MAX_DAILY_UNFRIENDS: ${{ secrets.MAX_DAILY_UNFRIENDS || '5' }}
           ROLLING_WINDOW_MS: ${{ secrets.ROLLING_WINDOW_MS || '86400000' }}
           DRY_RUN: ${{ secrets.DRY_RUN || 'false' }}
         run: |
@@ -56,6 +71,6 @@ jobs:
           cd dist && zip -r ../FB-Bulk-Unfriend-Extension-${{ github.ref_name }}.zip .
 
       - name: Attach Release Zip
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: FB-Bulk-Unfriend-Extension-*.zip
