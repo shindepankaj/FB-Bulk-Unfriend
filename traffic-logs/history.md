@@ -77,3 +77,13 @@
   - `v1.4.0` / FB-Bulk-Unfriend-Extension-v1.4.0.zip: 2 downloads
   - `v1.3.0` / FB-Bulk-Unfriend-Extension-v1.3.0.zip: 3 downloads
 
+## 2026-12-15
+- **Clones:** 133 total (58 unique)
+- **Views:** 9 total (5 unique)
+- **Release Downloads (All-Time):** 10 total
+  - `Tag-1.2.0` / fb-bulk-unfriend.rar: 2 downloads
+  - `Tag-1.1.0` / fb-bulk-unfriend.rar: 2 downloads
+  - `v1.5.0` / FB-Bulk-Unfriend-Extension-v1.5.0.zip: 1 downloads
+  - `v1.4.0` / FB-Bulk-Unfriend-Extension-v1.4.0.zip: 2 downloads
+  - `v1.3.0` / FB-Bulk-Unfriend-Extension-v1.3.0.zip: 3 downloads
+
