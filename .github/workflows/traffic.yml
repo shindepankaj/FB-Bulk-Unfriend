@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Fetch and log daily GitHub traffic and releases
         env:
@@ -46,18 +46,57 @@ jobs:
           
           TOTAL_DOWNLOADS=$(echo "$RELEASES" | jq '[.[][] | .assets[]?.download_count] | add // 0')
           
-          # Write today's entry to a temporary file for the email body
-          cat << EOF > /tmp/daily_report.md
-          ## $TARGET_DATE
-          - **Clones:** $DAY_CLONES total ($DAY_UNIQUE_CLONES unique)
-          - **Views:** $DAY_VIEWS total ($DAY_UNIQUE_VIEWS unique)
-          - **Release Downloads (All-Time):** $TOTAL_DOWNLOADS total
-          EOF
-          echo "$RELEASES" | jq -r '.[][] | select(.assets | length > 0) | .tag_name as $tag | .assets[] | "  - `\($tag)` / \(.name): \(.download_count) downloads"' >> /tmp/daily_report.md
+          # Calculate overall daily downloads by comparing with the previous all-time total in history.md
+          PREV_DOWNLOADS=0
+          if [ -f traffic-logs/history.md ]; then
+            PREV_LINE=$(grep -m1 "Release Downloads (All-Time):" traffic-logs/history.md || true)
+            if [ -n "$PREV_LINE" ]; then
+              PREV_DOWNLOADS=$(echo "$PREV_LINE" | sed -E 's/.*Release Downloads \(All-Time\):\*\* ([0-9]+).*/\1/')
+              if ! [[ "$PREV_DOWNLOADS" =~ ^[0-9]+$ ]]; then
+                PREV_DOWNLOADS=0
+              fi
+            fi
+          fi
+          
+          DAILY_DOWNLOADS=$((TOTAL_DOWNLOADS - PREV_DOWNLOADS))
+          if [ "$DAILY_DOWNLOADS" -lt 0 ]; then
+            DAILY_DOWNLOADS=0
+          fi
+          
+          # Write today's summary header to a temporary file
+          printf "## %s\n- **Clones:** %s total (%s unique)\n- **Views:** %s total (%s unique)\n- **Daily Downloads:** %s\n- **Release Downloads (All-Time):** %s total\n" \
+            "$TARGET_DATE" "$DAY_CLONES" "$DAY_UNIQUE_CLONES" "$DAY_VIEWS" "$DAY_UNIQUE_VIEWS" "$DAILY_DOWNLOADS" "$TOTAL_DOWNLOADS" > /tmp/daily_report.md
+          
+          # Calculate daily downloads per individual release asset by matching its most recent entry in history.md
+          echo "$RELEASES" | jq -r '.[][] | select(.assets | length > 0) | .tag_name as $tag | .assets[] | "\($tag)\t\(.name)\t\(.download_count)"' | while IFS=$'\t' read -r TAG ASSET_NAME CURR_COUNT; do
+            PREV_ASSET_COUNT=0
+            if [ -f traffic-logs/history.md ]; then
+              PREV_ASSET_LINE=$(grep -F -m1 "\`$TAG\` / $ASSET_NAME:" traffic-logs/history.md || true)
+              if [ -n "$PREV_ASSET_LINE" ]; then
+                PREV_ASSET_COUNT=$(echo "$PREV_ASSET_LINE" | sed -E 's/.*: ([0-9]+) downloads.*/\1/')
+                if ! [[ "$PREV_ASSET_COUNT" =~ ^[0-9]+$ ]]; then
+                  PREV_ASSET_COUNT=0
+                fi
+              fi
+            fi
+            
+            ASSET_DAILY=$((CURR_COUNT - PREV_ASSET_COUNT))
+            if [ "$ASSET_DAILY" -lt 0 ]; then
+              ASSET_DAILY=0
+            fi
+            
+            echo "  - \`$TAG\` / $ASSET_NAME: $CURR_COUNT downloads (+$ASSET_DAILY daily)" >> /tmp/daily_report.md
+          done
+          
           echo "" >> /tmp/daily_report.md
           
-          # Append today's entry to the permanent history file
-          cat /tmp/daily_report.md >> traffic-logs/history.md
+          # Prepend today's entry to the top of the permanent history file
+          if [ -f traffic-logs/history.md ]; then
+            cat /tmp/daily_report.md traffic-logs/history.md > /tmp/history_new.md
+            mv /tmp/history_new.md traffic-logs/history.md
+          else
+            cp /tmp/daily_report.md traffic-logs/history.md
+          fi
 
       - name: Commit updated traffic logs
         run: |
