@@ -1,3 +1,14 @@
+## 2026-12-23
+- **Clones:** 0 total (0 unique)
+- **Views:** 0 total (0 unique)
+- **Daily Downloads:** 0
+- **Release Downloads (All-Time):** 13 total
+  - `Tag-1.2.0` / fb-bulk-unfriend.rar: 2 downloads (+0 daily)
+  - `Tag-1.1.0` / fb-bulk-unfriend.rar: 2 downloads (+0 daily)
+  - `v1.5.0` / FB-Bulk-Unfriend-Extension-v1.5.0.zip: 2 downloads (+0 daily)
+  - `v1.4.0` / FB-Bulk-Unfriend-Extension-v1.4.0.zip: 3 downloads (+0 daily)
+  - `v1.3.0` / FB-Bulk-Unfriend-Extension-v1.3.0.zip: 4 downloads (+0 daily)
+
 ## 2026-12-22
 - **Clones:** 0 total (0 unique)
 - **Views:** 0 total (0 unique)
